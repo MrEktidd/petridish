@@ -44,7 +44,7 @@ export function bindInput(ui: ReturnType<typeof shell>, renderer: Renderer, send
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
     const before = renderer.toWorld(e.clientX, e.clientY);
-    renderer.camera.zoom = Math.min(8, Math.max(0.15, renderer.camera.zoom * Math.exp(-e.deltaY * 0.0012)));
+    renderer.camera.zoom = Math.min(8, Math.max(0.05, renderer.camera.zoom * Math.exp(-e.deltaY * 0.0012)));
     const after = renderer.toWorld(e.clientX, e.clientY);
     renderer.camera.x += before.x - after.x;
     renderer.camera.y += before.y - after.y;

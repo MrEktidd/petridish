@@ -1,8 +1,8 @@
 import type {Genome, Part} from './genome.ts';
 
-export const WIDTH = 2400, HEIGHT = 2400;
-export const RADIUS = 1180;           // the round dish
-export const MAX_CELLS = 3000, MAX_MOTES = 4000, MAX_VIRIONS = 2500, MAX_WALLS = 600, MAX_CURRENTS = 80;
+export const WIDTH = 4800, HEIGHT = 4800;
+export const RADIUS = 2360;           // the round dish
+export const MAX_CELLS = 6000, MAX_MOTES = 16000, MAX_VIRIONS = 6000, MAX_WALLS = 1500, MAX_CURRENTS = 200;
 
 export interface Cell {
   id: number; species: number;

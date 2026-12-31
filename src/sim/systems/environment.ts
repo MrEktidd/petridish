@@ -6,10 +6,10 @@ export function contain(world: World, p: {x: number; y: number; vx: number; vy: 
   for (const w of world.state.walls) {
     const dx = p.x - w.x, dy = p.y - w.y, min = w.r + r;
     if (dx > min || dx < -min || dy > min || dy < -min) continue;
-    const d = Math.hypot(dx, dy) || 1;
+    const d = Math.sqrt(dx * dx + dy * dy) || 1;
     if (d < min) { p.x += (dx / d) * (min - d); p.y += (dy / d) * (min - d); }
   }
-  const dx = p.x - WIDTH / 2, dy = p.y - HEIGHT / 2, d = Math.hypot(dx, dy), max = RADIUS - r;
+  const dx = p.x - WIDTH / 2, dy = p.y - HEIGHT / 2, d = Math.sqrt(dx * dx + dy * dy), max = RADIUS - r;
   if (d > max) {
     p.x = WIDTH / 2 + (dx / d) * max; p.y = HEIGHT / 2 + (dy / d) * max;
     const out = (p.vx * dx + p.vy * dy) / d;
@@ -26,7 +26,7 @@ export function drift(world: World, p: {x: number; y: number; vx: number; vy: nu
 
 export function environment(world: World) {
   const {motes, conditions} = world.state;
-  let rain = conditions.food * 2.4;
+  let rain = conditions.food * 9.6;
   while (rain > 0) {
     if (world.rng.next() < rain) { const p = world.randomPoint(); world.addMote(p.x, p.y); }
     rain--;
