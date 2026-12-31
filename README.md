@@ -1,1 +1,1 @@
-# petriedish
+# petridish
