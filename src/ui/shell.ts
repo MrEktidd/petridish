@@ -21,7 +21,10 @@ export const SPEEDS = [1, 2, 4, 8];
 
 export function shell(root: HTMLElement, app: App) {
   let tool: ToolId = 'inspect', radius = 60, speed = 1, lastSpeed = 1;
+  // On a phone the dish gets the whole screen until a panel is asked for.
+  const narrow = matchMedia('(max-width:760px)').matches;
   let current = readPreference('page', {dept: 'dish', page: 'overview', open: true});
+  if (narrow) current.open = false;
 
   // Top bar
   const stat = (label: string, open: [string, string]) => {

@@ -11,7 +11,7 @@ You need Node 22 and Rust with `rustup target add wasm32-unknown-unknown`.
 Publishing needs **Settings → Pages → Source: GitHub Actions** (once).
 
 ## Controls
-Drag to pan, scroll to zoom, `F` to fit, `Space` to pause, `1`–`8` pick tools, `Esc` back to Inspect.
+Drag to pan, scroll or pinch to zoom. With a tool selected, use two fingers (or right-drag) to pan. `F` to fit, `Space` to pause, `1`–`8` pick tools, `Esc` back to Inspect.
 
 ## Layout
 | Folder | Job |
