@@ -1,38 +1,54 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {buildFrame} from '../src/sim/frame.ts';
-import {parseGenome} from '../src/sim/genome.ts';
-import {step} from '../src/sim/step.ts';
-import {applyTool} from '../src/sim/tools.ts';
-import {createWorld, World} from '../src/sim/world.ts';
 import {STRIDE} from '../src/protocol.ts';
+import {loadCore} from '../src/sim/core.ts';
+import {parseGenome} from '../src/sim/genome.ts';
 
-const run = (w: World, n: number) => { for (let i = 0; i < n; i++) step(w); };
+const wasm = readFileSync(new URL('../core/target/wasm32-unknown-unknown/release/petri_core.wasm', import.meta.url));
+const dish = async (seed: number) => {
+  const core = await loadCore(wasm);
+  core.command({type: 'new', seed});
+  return core;
+};
+const run = (core: Awaited<ReturnType<typeof dish>>, n: number) => { for (let i = 0; i < n; i++) core.step(); };
 
-test('same seed gives the same dish', () => {
-  const a = createWorld(7), b = createWorld(7);
+test('same seed gives the same dish', async () => {
+  const a = await dish(7), b = await dish(7);
   run(a, 600); run(b, 600);
-  assert.deepEqual(a.state, b.state);
+  assert.deepEqual(a.snapshot(), b.snapshot());
 });
 
-test('a save resumes exactly', () => {
-  const a = createWorld(3);
+test('a save resumes exactly', async () => {
+  const a = await dish(3);
   run(a, 300);
-  const b = new World(structuredClone(a.state));
+  const b = await dish(99);
+  assert.ok(b.command({type: 'load', state: a.snapshot()}));
   run(a, 300); run(b, 300);
-  assert.deepEqual(a.state, b.state);
+  assert.deepEqual(a.snapshot(), b.snapshot());
 });
 
-test('species counts match the living, and numbers stay finite', () => {
-  const w = createWorld(11);
-  run(w, 1500);
-  applyTool(w, {tool: 'virus', x: 2400, y: 2400, dx: 0, dy: 0, radius: 60, start: true}, 0);
-  run(w, 600);
-  for (const s of w.state.species) assert.equal(s.count, w.state.cells.filter(c => c.species === s.id).length);
-  assert.ok(w.state.cells.every(c => Number.isFinite(c.x + c.y + c.energy + c.health)));
-  assert.ok(w.state.cells.every(c => parseGenome(c.genome) !== null || c.genome.size > 0));
-  const f = buildFrame(w);
-  assert.equal(f.sprites.length, f.count * STRIDE);
+test('species counts match the living, and numbers stay finite', async () => {
+  const core = await dish(11);
+  run(core, 1500);
+  core.command({type: 'tool', use: {tool: 'virus', x: 2400, y: 2400, dx: 0, dy: 0, radius: 60, start: true}});
+  run(core, 600);
+  const s = core.snapshot();
+  for (const sp of s.species) assert.equal(sp.count, s.cells.filter(c => c.species === sp.id).length);
+  assert.ok(s.cells.every(c => [c.x, c.y, c.energy, c.health].every(Number.isFinite)));
+  assert.equal(core.frame().length % STRIDE, 0);
+});
+
+test('tools and edits reach the dish', async () => {
+  const core = await dish(5);
+  const first = core.snapshot().cells[0]!;
+  core.command({type: 'pick', x: first.x, y: first.y});
+  const picked = core.summary(1).selected!;
+  assert.ok(picked);
+  core.command({type: 'edit', id: picked.id, genome: {...picked.genome, size: 12}});
+  assert.equal(core.summary(1).selected!.genome.size, 12);
+  core.command({type: 'conditions', conditions: {light: 1}});
+  assert.equal(core.summary(1).conditions.light, 1);
 });
 
 test('bad shared genomes are rejected', () => {

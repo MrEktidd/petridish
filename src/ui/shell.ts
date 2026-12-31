@@ -102,7 +102,7 @@ export function shell(root: HTMLElement, app: App) {
 
   const right = el('section', {className: 'dock right-dock', hidden: true});
   const status = el('span', {}, ''), coords = el('span', {}, ''), toolName = el('span', {}, '');
-  const footer = el('footer', {}, el('span', {}, 'ALPHA 0.2.0'), status, coords, toolName);
+  const footer = el('footer', {}, el('span', {}, 'ALPHA 0.3.0'), status, coords, toolName);
 
   const canvas = el('canvas', {id: 'dish', 'aria-label': 'The petri dish'});
   const ring = el('div', {className: 'ring', hidden: true});
@@ -123,7 +123,7 @@ export function shell(root: HTMLElement, app: App) {
     refresh() { paintPage(); },
     update(s: Summary) {
       organisms.value.textContent = String(s.cells);
-      species.value.textContent = String(s.species.length);
+      species.value.textContent = String(s.living);
       food.value.textContent = String(s.motes);
       virions.value.textContent = String(s.virions);
       const seconds = Math.floor(s.tick / 60);

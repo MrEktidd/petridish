@@ -5,6 +5,7 @@ A glowing alien petri dish. Creatures built from parts eat, hunt, split, mutate 
 **Play:** https://mrektidd.github.io/petridish/
 
 ## Run it
+You need Node 22 and Rust with `rustup target add wasm32-unknown-unknown`.
 `npm install`, then `npm run dev`. `npm test` checks the simulation; `node --experimental-strip-types tests/balance.ts` runs it headless for tuning.
 
 Publishing needs **Settings → Pages → Source: GitHub Actions** (once).
@@ -15,11 +16,12 @@ Drag to pan, scroll to zoom, `F` to fit, `Space` to pause, `1`–`8` pick tools,
 ## Layout
 | Folder | Job |
 |---|---|
-| `src/sim` | Simulation in a Web Worker. No browser UI code. |
-| `src/sim/systems` | One file per mechanic, run in order by `step.ts`. |
-| `src/sim/parts.ts` | The body-part registry. |
+| `core` | The simulation, in Rust, compiled to WebAssembly. |
+| `core/src/systems` | One file per mechanic, run in order by `step.rs`. |
+| `src/sim` | The worker that runs the core, and the types the interface shares with it. |
+| `src/sim/parts.json` | The body-part registry, read by both languages. |
 | `src/render` | WebGL2 and GLSL shaders. |
 | `src/ui` | Panels and pages; `pages/index.ts` registers departments. |
-| `src/protocol.ts` | The only link between simulation and interface. A Rust/WASM core would plug in here. |
+| `src/protocol.ts` | The only link between simulation and interface.  |
 
-Languages: TypeScript, GLSL, CSS. Rust joins if profiling shows the simulation needs it.
+Languages: Rust, TypeScript, GLSL, CSS.
