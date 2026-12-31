@@ -72,9 +72,9 @@ export function createWorld(seed: number): World {
   });
   STARTERS.forEach(([kinds, hue], i) => {
     const a = (i / STARTERS.length) * Math.PI * 2;
-    world.seedColony(founderGenome(world.rng, kinds, hue), WIDTH / 2 + Math.cos(a) * 620, HEIGHT / 2 + Math.sin(a) * 620,
-      kinds.includes('spike') ? 6 : 30);
+    world.seedColony(founderGenome(world.rng, kinds, hue), WIDTH / 2 + Math.cos(a) * 1240, HEIGHT / 2 + Math.sin(a) * 1240,
+      kinds.includes('spike') ? 16 : 80);
   });
-  for (let i = 0; i < 1400; i++) { const p = world.randomPoint(); world.addMote(p.x, p.y); }
+  for (let i = 0; i < 5600; i++) { const p = world.randomPoint(); world.addMote(p.x, p.y); }
   return world;
 }

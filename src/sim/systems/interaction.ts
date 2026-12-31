@@ -29,7 +29,7 @@ export function interaction(world: World) {
     let crowd = 0;
     world.cellGrid.near(c.x, c.y, r + 26, o => {
       if (o === c) return;
-      const dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy) || 0.01;
+      const dx = o.x - c.x, dy = o.y - c.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
       if (d < 26) crowd++;
       const overlap = r + o.genome.size - d;
       if (overlap > -4) touch(c, o, dx, dy, d, o.species === c.species);

@@ -102,7 +102,7 @@ export function shell(root: HTMLElement, app: App) {
 
   const right = el('section', {className: 'dock right-dock', hidden: true});
   const status = el('span', {}, ''), coords = el('span', {}, ''), toolName = el('span', {}, '');
-  const footer = el('footer', {}, el('span', {}, 'ALPHA 0.1.0'), status, coords, toolName);
+  const footer = el('footer', {}, el('span', {}, 'ALPHA 0.2.0'), status, coords, toolName);
 
   const canvas = el('canvas', {id: 'dish', 'aria-label': 'The petri dish'});
   const ring = el('div', {className: 'ring', hidden: true});

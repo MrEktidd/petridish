@@ -23,7 +23,7 @@ function steer(world: World, c: Cell) {
     if (armed && o.genome.size > g.size * 0.8 && d < threatBest) { threatBest = d; tx = o.x - c.x; ty = o.y - c.y; }
   });
   let x = 0, y = 0;
-  const add = (dx: number, dy: number, w: number) => { const d = Math.hypot(dx, dy); if (d) { x += (dx / d) * w; y += (dy / d) * w; } };
+  const add = (dx: number, dy: number, w: number) => { const d = Math.sqrt(dx * dx + dy * dy); if (d) { x += (dx / d) * w; y += (dy / d) * w; } };
   add(fx, fy, g.seekFood);
   add(px, py, g.seekPrey);
   add(tx, ty, -g.flee);

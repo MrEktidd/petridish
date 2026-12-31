@@ -59,5 +59,7 @@ void main() {
     float chevron = abs(x - 0.5 + abs(uv.y) * 0.45) - 0.07;
     col = tint * fill(chevron) * 0.16 * smoothstep(1.0, 0.3, r);
   }
-  colour = vec4(col * light * smoothstep(1.9 + step(7.5, shape) * 1.1, 1.3, r), 1.0);
+  col *= light * smoothstep(1.9 + step(7.5, shape) * 1.1, 1.3, r);
+  float cover = clamp((max(col.r, max(col.g, col.b)) - 0.08) * 0.9, 0.0, 0.85);
+  colour = vec4(col, cover);
 }

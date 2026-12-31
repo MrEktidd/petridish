@@ -29,7 +29,29 @@ function burst(world: World, c: Cell, strain: Strain) {
     addVirion(world, next.id, c.x + world.rng.signed() * 20, c.y + world.rng.signed() * 20);
 }
 
+/**
+ * A species that takes over the dish invites disease. This keeps one winner
+ * from erasing everything else.
+ */
+function outbreak(world: World) {
+  const {cells, tick} = world.state;
+  if (tick % 600 || cells.length < 800) return;
+  const counts = new Map<number, number>();
+  for (const c of cells) counts.set(c.species, (counts.get(c.species) ?? 0) + 1);
+  const [id, count] = [...counts].sort((a, b) => b[1] - a[1])[0]!;
+  if (count < cells.length * 0.4) return;
+  const hosts = cells.filter(c => c.species === id);
+  const first = hosts[world.rng.int(hosts.length)]!;
+  const strain = addStrain(world, first.genome.immunity, world.rng.next(), null);
+  // Several outbreak sites, so it cannot be outrun.
+  for (let i = 0; i < 12; i++) {
+    const host = hosts[world.rng.int(hosts.length)]!;
+    for (let j = 0; j < 12; j++) addVirion(world, strain.id, host.x + world.rng.signed() * 30, host.y + world.rng.signed() * 30);
+  }
+}
+
 export function virus(world: World) {
+  outbreak(world);
   const strains = new Map(world.state.strains.map(s => [s.id, s]));
   const keep = [];
   for (const v of world.state.virions) {

@@ -40,10 +40,17 @@ async function request<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => 
     tx.onerror = () => { db.close(); reject(tx.error); };
   });
 }
-export const saveDish = (state: WorldState) => request('readwrite', s => s.put({version: 1, state}, 'current'));
+export const saveDish = (state: WorldState) => request('readwrite', s => s.put({version: 2, state}, 'current'));
+/** Shifts everything in a save by the same amount on both axes. */
+export function recentre(state: WorldState, shift: number): WorldState {
+  for (const list of [state.cells, state.motes, state.virions, state.walls, state.currents])
+    for (const item of list) { item.x += shift; item.y += shift; }
+  return state;
+}
 export async function loadDish(): Promise<WorldState | null> {
   try {
     const saved = await request('readonly', s => s.get('current'));
-    return saved?.version === 1 ? saved.state : null;
+    if (saved?.version === 2) return saved.state;
+    return saved?.version === 1 ? recentre(saved.state, 1200) : null;
   } catch { return null; }
 }

@@ -11,7 +11,7 @@ export interface Camera { x: number; y: number; zoom: number }
 interface Target { fbo: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number }
 
 export class Renderer {
-  camera: Camera = {x: WIDTH / 2, y: HEIGHT / 2, zoom: 0.35};
+  camera: Camera = {x: WIDTH / 2, y: HEIGHT / 2, zoom: 0.18};
   private gl: WebGL2RenderingContext;
   private canvas: HTMLCanvasElement;
   private programs: Record<'sprite' | 'water' | 'blur' | 'compose', WebGLProgram>;
@@ -89,7 +89,7 @@ export class Renderer {
   /** Frames the whole dish in the part of the canvas no panel is covering. */
   fit(area: {left: number; width: number} = this.canvas.getBoundingClientRect()) {
     const r = this.canvas.getBoundingClientRect();
-    const zoom = Math.max(0.15, Math.min(area.width, r.height) / (RADIUS * 2.15));
+    const zoom = Math.max(0.05, Math.min(area.width, r.height) / (RADIUS * 2.15));
     const shift = area.left + area.width / 2 - (r.left + r.width / 2);
     this.camera = {x: WIDTH / 2 - shift / zoom, y: HEIGHT / 2, zoom};
   }
@@ -139,7 +139,8 @@ export class Renderer {
     this.pass(p.sprite, this.scene);
     set(p.sprite);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
+    // Cores cover what is behind them and faint halos add, so crowds keep their colour.
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, sprites, gl.STREAM_DRAW);

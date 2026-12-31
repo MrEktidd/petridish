@@ -26,7 +26,7 @@ test('a save resumes exactly', () => {
 test('species counts match the living, and numbers stay finite', () => {
   const w = createWorld(11);
   run(w, 1500);
-  applyTool(w, {tool: 'virus', x: 1200, y: 1200, dx: 0, dy: 0, radius: 60, start: true}, 0);
+  applyTool(w, {tool: 'virus', x: 2400, y: 2400, dx: 0, dy: 0, radius: 60, start: true}, 0);
   run(w, 600);
   for (const s of w.state.species) assert.equal(s.count, w.state.cells.filter(c => c.species === s.id).length);
   assert.ok(w.state.cells.every(c => Number.isFinite(c.x + c.y + c.energy + c.health)));
