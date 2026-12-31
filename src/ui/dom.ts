@@ -35,3 +35,25 @@ export function chart(series: number[], colour: string, height = 56) {
   g.stroke();
   return canvas;
 }
+
+/** Population over time: one band per series, stacked. Series are aligned to their latest sample. */
+export function stacked(bands: {values: number[]; colour: string}[], total: number[], height = 120) {
+  const canvas = el('canvas', {width: 320, height, className: 'chart tall'});
+  const g = canvas.getContext('2d')!, n = total.length, max = Math.max(1, ...total);
+  const x = (i: number) => (i / Math.max(1, n - 1)) * 320, y = (v: number) => height - (v / max) * (height - 4);
+  const area = (top: number[], base: number[], colour: string) => {
+    g.fillStyle = colour; g.beginPath();
+    top.forEach((v, i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v)));
+    for (let i = base.length - 1; i >= 0; i--) g.lineTo(x(i), y(base[i]!));
+    g.fill();
+  };
+  // Everyone else shows as grey behind the named bands.
+  area(total, total.map(() => 0), '#2a3448');
+  let base = total.map(() => 0);
+  for (const band of bands) {
+    const top = base.map((b, i) => b + (band.values[band.values.length - n + i] ?? 0));
+    area(top, base, band.colour);
+    base = top;
+  }
+  return canvas;
+}

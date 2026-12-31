@@ -1,4 +1,5 @@
 //! Each creature senses a few times a second and steers with its genome's weights.
+use crate::regions::{climate, patches};
 use crate::state::*;
 use crate::systems::environment::{contain, drift};
 use crate::world::World;
@@ -36,12 +37,14 @@ fn steer(world: &mut World, i: usize) {
 }
 
 pub fn run(world: &mut World) {
-    let pace = 0.55 + world.state.conditions.heat * 0.9;
+    let heat = world.state.conditions.heat;
+    let patches = patches(&world.state.regions, world.state.tick);
     let tick = world.state.tick;
     for i in 0..world.state.cells.len() {
         if (tick + world.state.cells[i].id) % 8 == 0 { steer(world, i); }
         let State { cells, walls, currents, .. } = &mut world.state;
         let c = &mut cells[i];
+        let pace = 0.55 + climate(&patches, heat, c.x, c.y).0 * 0.9;
         let power = c.traits.thrust.max(0.0) * pace * (7.0 / (c.genome.size + 2.0 + c.traits.membrane * 3.0));
         c.spin = c.spin * 0.86 + c.traits.torque;
         c.heading += c.spin;

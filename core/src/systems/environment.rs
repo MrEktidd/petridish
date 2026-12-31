@@ -1,5 +1,10 @@
 //! Food rain, mote drift, currents, walls and the edge of the glass.
+use crate::regions::{patches, Patch, Zone};
 use crate::state::*;
+use std::f32::consts::TAU;
+
+pub const SEASON: f32 = 10800.0;
+const RAIN: f32 = 5.8;
 use crate::world::World;
 
 pub fn contain(walls: &[Wall], x: &mut f32, y: &mut f32, vx: &mut f32, vy: &mut f32, r: f32) {
@@ -28,9 +33,21 @@ pub fn drift(currents: &[Current], x: f32, y: f32, vx: &mut f32, vy: &mut f32) {
 }
 
 pub fn run(world: &mut World) {
-    let mut rain = world.state.conditions.food * 9.6;
+    // Seasons: lean and rich spells make populations boom and crash.
+    let season = 1.0 + 0.6 * (world.state.tick as f32 * TAU / SEASON).sin();
+    let blooms: Vec<Patch> = patches(&world.state.regions, world.state.tick).into_iter().filter(|p| p.zone == Zone::Bloom).collect();
+    let mut rain = world.state.conditions.food * RAIN * season;
     while rain > 0.0 {
-        if world.rng.next() < rain { let (x, y) = world.random_point(); world.add_mote(x, y, 14.0); }
+        if world.rng.next() < rain {
+            let (x, y) = if !blooms.is_empty() && world.rng.next() < 0.55 {
+                let p = blooms[world.rng.int(blooms.len())];
+                let a = world.rng.next() * TAU;
+                let d = world.rng.next() * p.r * 0.8;
+                (p.x + a.cos() * d, p.y + a.sin() * d)
+            } else { world.random_point() };
+            let (dx, dy) = (x - WIDTH / 2.0, y - HEIGHT / 2.0);
+            if dx * dx + dy * dy < RADIUS * RADIUS { world.add_mote(x, y, 14.0); }
+        }
         rain -= 1.0;
     }
     let World { state, rng, .. } = world;

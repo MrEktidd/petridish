@@ -49,6 +49,7 @@ main{position:relative;min-height:0;overflow:hidden}
 .stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;margin:0 0 12px}
 .stats dt{color:var(--muted)}.stats dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .chart{width:100%;height:56px;border-bottom:1px solid var(--line)}
+.chart.tall{height:120px}.row.gone{opacity:.5}
 .note{color:var(--muted);font-size:11px;line-height:1.5}
 .row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 .row>span{flex:1;min-width:0;display:grid}.row small{color:var(--muted);font-size:11px}

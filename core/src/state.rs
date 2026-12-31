@@ -53,4 +53,6 @@ pub struct State {
     pub species: Vec<Species>, pub strains: Vec<Strain>,
     pub births: u32, pub deaths: u32,
     pub history: History,
+    #[serde(default)]
+    pub regions: Vec<crate::regions::Region>,
 }

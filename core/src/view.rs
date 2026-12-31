@@ -1,8 +1,9 @@
 //! What the interface is shown: a sprite buffer for the GPU and a small summary.
 use crate::genome::{max_health, part_def, Kind};
+use crate::regions::{climate, patches};
 use crate::world::World;
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Floats per drawn thing; must match STRIDE in `src/protocol.ts`.
 const STRIDE: usize = 8;
@@ -47,9 +48,26 @@ pub fn summary(world: &World, selected: u32) -> Value {
         let mut v = serde_json::to_value(c).unwrap_or(Value::Null);
         v["speciesName"] = json!(s.species[world.species_at[&c.species]].name);
         v["maxHealth"] = json!(max_health(&c.genome, &c.traits));
+        v["temperature"] = json!(climate(&patches(&s.regions, s.tick), s.conditions.heat, c.x, c.y).0);
         v
     });
+    // The family tree: the biggest living species and everyone they descend from.
+    let mut keep: HashSet<u32> = HashSet::new();
+    for x in living.iter().take(16) {
+        let mut id = x.id;
+        while let Some(&i) = world.species_at.get(&id) {
+            if !keep.insert(id) { break; }
+            id = s.species[i].parent;
+        }
+    }
+    let tree: Vec<Value> = s.species.iter().filter(|x| keep.contains(&x.id)).map(|x| json!({
+        "id": x.id, "name": x.name, "parent": x.parent, "born": x.born, "died": x.died,
+        "hue": x.founder.hue, "count": x.count,
+    })).collect();
+    let regions: Vec<Value> = patches(&s.regions, s.tick).iter()
+        .map(|p| json!({"zone": p.zone, "x": p.x, "y": p.y, "r": p.r})).collect();
     json!({
+        "tree": tree, "regions": regions,
         "tick": s.tick, "cells": s.cells.len(), "motes": s.motes.len(), "virions": s.virions.len(),
         "births": s.births, "deaths": s.deaths, "conditions": s.conditions, "species": living,
         "living": total_living, "extinct": s.species.len() - total_living, "strains": s.strains,

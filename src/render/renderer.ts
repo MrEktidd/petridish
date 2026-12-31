@@ -1,4 +1,4 @@
-import {STRIDE} from '../protocol.ts';
+import {STRIDE, type Summary} from '../protocol.ts';
 import {HEIGHT, RADIUS, WIDTH} from '../sim/state.ts';
 import spriteVert from './shaders/sprite.vert?raw';
 import spriteFrag from './shaders/sprite.frag?raw';
@@ -6,6 +6,8 @@ import screenVert from './shaders/screen.vert?raw';
 import waterFrag from './shaders/water.frag?raw';
 import blurFrag from './shaders/blur.frag?raw';
 import composeFrag from './shaders/compose.frag?raw';
+
+const ZONES = ['shallows', 'vent', 'cold', 'bloom'];
 
 export interface Camera { x: number; y: number; zoom: number }
 interface Target { fbo: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number }
@@ -118,7 +120,7 @@ export class Renderer {
     if (source) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, source.tex); }
   }
 
-  draw(sprites: Float32Array, count: number, time: number, light: number, heat: number) {
+  draw(sprites: Float32Array, count: number, time: number, light: number, heat: number, regions: Summary['regions'] = []) {
     const gl = this.gl, {camera: cam, programs: p} = this;
     const ratio = this.canvas.width / Math.max(1, this.canvas.clientWidth);
     const set = (prog: WebGLProgram) => {
@@ -134,6 +136,9 @@ export class Renderer {
     gl.uniform1f(this.u(p.water, 'radius'), RADIUS);
     gl.uniform1f(this.u(p.water, 'light'), light);
     gl.uniform1f(this.u(p.water, 'heat'), heat);
+    const zones = new Float32Array(48);
+    regions.slice(0, 12).forEach((g, i) => zones.set([g.x, g.y, g.r, ZONES.indexOf(g.zone) + 1], i * 4));
+    gl.uniform4fv(this.u(p.water, 'regions[0]'), zones);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     this.pass(p.sprite, this.scene);

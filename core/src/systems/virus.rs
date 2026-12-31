@@ -36,7 +36,7 @@ fn burst(world: &mut World, i: usize, strain: &Strain) {
         next = add_strain(world, key, hue, cargo);
     }
     let c = &world.state.cells[i];
-    let (x, y, copies) = (c.x, c.y, 4 + (c.genome.size / 2.0) as usize);
+    let (x, y, copies) = (c.x, c.y, 3 + (c.genome.size / 4.0) as usize);
     scatter(world, next, x, y, 20.0, copies);
 }
 
@@ -96,7 +96,7 @@ pub fn run(world: &mut World) {
                     }
                 }
             }
-            None => if v.age < 900.0 { keep.push(v) },
+            None => if v.age < 380.0 { keep.push(v) },
         }
     }
     world.state.virions = keep;

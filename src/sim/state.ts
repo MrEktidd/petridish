@@ -20,6 +20,8 @@ export interface Species {
   founder: Genome; count: number; peak: number; total: number; history: number[];
 }
 export interface Strain { id: number; name: string; key: number; hue: number; cargo: Part | null; infections: number; count: number }
+export interface Region { zone: Zone; phase: number; orbit: number; spin: number; r: number }
+export type Zone = 'shallows' | 'vent' | 'cold' | 'bloom';
 export interface Conditions { light: number; heat: number; food: number; mutation: number }
 
 export interface WorldState {
@@ -29,4 +31,5 @@ export interface WorldState {
   species: Species[]; strains: Strain[];
   births: number; deaths: number;
   history: {cells: number[]; motes: number[]; virions: number[]};
+  regions: Region[];
 }

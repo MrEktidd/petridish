@@ -3,6 +3,7 @@ precision highp float;
 in vec2 uv;
 uniform vec2 centre, viewport, dish;
 uniform float zoom, time, radius, light, heat;
+uniform vec4 regions[12];   // x, y, radius, kind (0 none, 1 shallows, 2 vent, 3 cold, 4 bloom)
 out vec4 colour;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -19,7 +20,20 @@ void main() {
     float n = fbm(q + vec2(fbm(q + time * 0.015), fbm(q - time * 0.012)) * 1.8);
     vec3 cold = vec3(0.008, 0.035, 0.070), warm = vec3(0.070, 0.018, 0.045);
     col = mix(cold, warm, clamp((heat - 0.35) * 1.4, 0.0, 1.0)) * (0.5 + n * 1.1);
-    col += vec3(0.012, 0.045, 0.040) * light * max(0.0, 1.0 - d * d) * (0.4 + n);
+    col += vec3(0.010, 0.030, 0.030) * light * (0.4 + n);
+    for (int i = 0; i < 12; i++) {
+      vec4 g = regions[i];
+      if (g.w < 0.5) continue;
+      vec2 off = world - g.xy;
+      float q2 = dot(off, off) / (g.z * g.z);
+      if (q2 >= 1.0) continue;
+      float w = (1.0 - q2) * (0.55 + n * 0.9);
+      vec3 tone = g.w < 1.5 ? vec3(0.030, 0.150, 0.125) * light
+                : g.w < 2.5 ? vec3(0.170, 0.050, 0.012)
+                : g.w < 3.5 ? vec3(0.020, 0.075, 0.190)
+                : vec3(0.080, 0.105, 0.016);
+      col += tone * w;
+    }
   }
   col += vec3(0.14, 0.30, 0.42) * exp(-abs(d - 1.0) * radius * zoom * 0.12);
   colour = vec4(col, 1.0);

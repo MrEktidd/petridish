@@ -4,7 +4,7 @@ use crate::state::*;
 use crate::world::World;
 use std::f32::consts::FRAC_PI_2;
 
-const SPECIATION: f32 = 1.25;
+const SPECIATION: f32 = 1.7;
 
 fn divide(world: &mut World, i: usize) {
     let strength = world.state.conditions.mutation;

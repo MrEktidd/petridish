@@ -2,6 +2,7 @@
 //! below: JSON in for commands, JSON or a float buffer out.
 mod genome;
 mod names;
+mod regions;
 mod rng;
 mod spatial;
 mod state;
