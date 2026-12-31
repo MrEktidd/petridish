@@ -35,6 +35,23 @@ pub struct Genome {
     pub wander: f32,
     pub split_at: f32,
     pub immunity: f32,
+    /// Temperature it is built for. Negative means "not recorded" (old saves).
+    #[serde(default = "unset")]
+    pub thermal: f32,
+    /// 0 digests motes, 1 digests flesh.
+    #[serde(default = "unset")]
+    pub diet: f32,
+}
+
+fn unset() -> f32 { -1.0 }
+
+/// Fill in genes that older saves and shared creatures do not carry.
+pub fn complete(g: &mut Genome) {
+    if g.thermal < 0.0 { g.thermal = 0.5; }
+    if g.diet < 0.0 {
+        let has = |k| g.parts.iter().any(|p| p.kind == k);
+        g.diet = if has(Kind::Spike) { 0.8 } else if has(Kind::Mouth) { 0.35 } else { 0.1 };
+    }
 }
 
 pub fn wrap01(v: f32) -> f32 { v - v.floor() }
@@ -57,6 +74,7 @@ pub fn founder(rng: &mut Rng, kinds: &[Kind], hue: f32) -> Genome {
         size, hue, parts,
         seek_food: rng.range(0.3, 1.0), seek_prey: rng.range(-0.2, 0.6), flee: rng.range(0.0, 0.8),
         wander: rng.range(0.2, 0.8), split_at: rng.range(1.6, 2.4), immunity: rng.next(),
+        thermal: 0.5, diet: if kinds.contains(&Kind::Spike) { 0.85 } else { rng.range(0.05, 0.35) },
     }
 }
 
@@ -71,6 +89,8 @@ pub fn mutate(parent: &Genome, rng: &mut Rng, k: f32) -> Genome {
     g.wander = nudge(rng, g.wander, 0.05, 0.0, 1.0);
     g.split_at = nudge(rng, g.split_at, 0.08, 1.3, 3.5);
     g.immunity = wrap01(g.immunity + rng.signed() * 0.03 * k);
+    g.thermal = nudge(rng, g.thermal, 0.04, 0.0, 1.0);
+    g.diet = nudge(rng, g.diet, 0.05, 0.0, 1.0);
     for p in &mut g.parts {
         p.angle += rng.signed() * 0.12 * k;
         p.size = nudge(rng, p.size, 0.06, 0.5, 1.8);
@@ -85,6 +105,7 @@ pub fn mutate(parent: &Genome, rng: &mut Rng, k: f32) -> Genome {
 /// Roughly 0 for siblings, above 1 for clearly different creatures.
 pub fn distance(a: &Genome, b: &Genome) -> f32 {
     let mut d = (a.size - b.size).abs() / 6.0 + ring_distance(a.hue, b.hue) * 3.0
+        + (a.thermal - b.thermal).abs() * 1.5 + (a.diet - b.diet).abs() * 1.2
         + ((a.seek_food - b.seek_food).abs() + (a.seek_prey - b.seek_prey).abs() + (a.flee - b.flee).abs()) / 4.0;
     for kind in KINDS {
         let n = |g: &Genome| g.parts.iter().filter(|p| p.kind == kind).count() as f32;

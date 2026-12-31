@@ -4,7 +4,7 @@
  */
 import type {Genome} from './sim/genome.ts';
 import type {ToolUse} from './sim/tools.ts';
-import type {Cell, Conditions, Species, Strain, WorldState} from './sim/state.ts';
+import type {Cell, Conditions, Species, Strain, WorldState, Zone} from './sim/state.ts';
 
 /** Floats per drawn thing: x, y, radius, rotation, hue, shape, brightness, spare. */
 export const STRIDE = 8;
@@ -30,7 +30,9 @@ export interface Summary {
   extinct: number;
   strains: Strain[];
   history: WorldState['history'];
-  selected: (Cell & {speciesName: string; maxHealth: number}) | null;
+  selected: (Cell & {speciesName: string; maxHealth: number; temperature: number}) | null;
+  tree: {id: number; name: string; parent: number; born: number; died: number | null; hue: number; count: number}[];
+  regions: {zone: Zone; x: number; y: number; r: number}[];
 }
 
 export type FromSim =

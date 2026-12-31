@@ -55,3 +55,18 @@ test('bad shared genomes are rejected', () => {
   assert.equal(parseGenome({size: 9999}), null);
   assert.equal(parseGenome(null), null);
 });
+
+test('old saves and creatures gain the new genes', async () => {
+  const a = await dish(2), old = a.snapshot() as any;
+  delete old.regions;
+  for (const c of old.cells) { delete c.genome.thermal; delete c.genome.diet; }
+  for (const s of old.species) { delete s.founder.thermal; delete s.founder.diet; }
+  const b = await dish(3);
+  assert.ok(b.command({type: 'load', state: old}));
+  run(b, 100);
+  const s = b.snapshot();
+  assert.ok(s.regions.length > 0);
+  assert.ok(s.cells.every(c => c.genome.thermal >= 0 && c.genome.diet >= 0));
+  const {thermal, diet, ...shared} = s.cells[0]!.genome;
+  assert.ok(parseGenome(shared));
+});

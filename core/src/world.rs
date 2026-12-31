@@ -1,4 +1,5 @@
-use crate::genome::{body_cost, founder, max_health, traits, Genome, Kind};
+use crate::regions;
+use crate::genome::{body_cost, complete, founder, max_health, traits, Genome, Kind};
 use crate::names;
 use crate::rng::Rng;
 use crate::spatial::Grid;
@@ -23,7 +24,9 @@ pub struct World {
 
 impl World {
     pub fn new(mut state: State) -> World {
-        for c in &mut state.cells { c.traits = traits(&c.genome); }
+        for c in &mut state.cells { complete(&mut c.genome); c.traits = traits(&c.genome); }
+        for s in &mut state.species { complete(&mut s.founder); }
+        if state.regions.is_empty() { state.regions = regions::scatter(state.rng); }
         let mut w = World {
             rng: Rng(state.rng), state,
             cell_grid: Grid::new(WIDTH, HEIGHT, 48.0), mote_grid: Grid::new(WIDTH, HEIGHT, 48.0),
@@ -72,7 +75,8 @@ impl World {
         (WIDTH / 2.0 + a.cos() * r, HEIGHT / 2.0 + a.sin() * r)
     }
 
-    pub fn seed_colony(&mut self, genome: Genome, x: f32, y: f32, count: usize) {
+    pub fn seed_colony(&mut self, mut genome: Genome, x: f32, y: f32, count: usize) {
+        complete(&mut genome);
         let species = self.add_species(genome.clone(), 0);
         for _ in 0..count {
             let (dx, dy) = (self.rng.signed() * 90.0, self.rng.signed() * 90.0);
@@ -87,7 +91,7 @@ pub fn create(seed: u32) -> World {
         tick: 0, rng: seed, next_id: 1,
         conditions: Conditions { light: 0.6, heat: 0.5, food: 0.5, mutation: 1.0 },
         cells: vec![], motes: vec![], virions: vec![], walls: vec![], currents: vec![], species: vec![], strains: vec![],
-        births: 0, deaths: 0, history: History::default(),
+        births: 0, deaths: 0, history: History::default(), regions: vec![],
     });
     let starters: [(&[Kind], f32); 6] = [
         (&[Lumen, Lumen], 0.33),
@@ -99,9 +103,12 @@ pub fn create(seed: u32) -> World {
     ];
     for (i, (kinds, hue)) in starters.iter().enumerate() {
         let a = i as f32 / starters.len() as f32 * TAU;
-        let g = founder(&mut world.rng, kinds, *hue);
+        let mut g = founder(&mut world.rng, kinds, *hue);
+        let (x, y) = (WIDTH / 2.0 + a.cos() * 1240.0, HEIGHT / 2.0 + a.sin() * 1240.0);
+        // Each founder starts out suited to where it lands.
+        g.thermal = regions::climate(&regions::patches(&world.state.regions, 0), world.state.conditions.heat, x, y).0;
         let count = if kinds.contains(&Spike) { 16 } else { 80 };
-        world.seed_colony(g, WIDTH / 2.0 + a.cos() * 1240.0, HEIGHT / 2.0 + a.sin() * 1240.0, count);
+        world.seed_colony(g, x, y, count);
     }
     for _ in 0..5600 { let (x, y) = world.random_point(); world.add_mote(x, y, 14.0); }
     world.state.rng = world.rng.0;

@@ -1,5 +1,5 @@
 //! What the player's hands can do to the dish.
-use crate::genome::{traits, Genome};
+use crate::genome::{complete, traits, Genome};
 use crate::state::*;
 use crate::systems::virus::{add_strain, scatter};
 use crate::world::World;
@@ -54,7 +54,8 @@ pub fn apply(world: &mut World, t: &ToolUse, selected: u32) {
 }
 
 /// Rewrite one creature's genes in place.
-pub fn edit(world: &mut World, id: u32, genome: Genome) {
+pub fn edit(world: &mut World, id: u32, mut genome: Genome) {
+    complete(&mut genome);
     if let Some(c) = world.state.cells.iter_mut().find(|c| c.id == id) {
         c.traits = traits(&genome);
         c.genome = genome;

@@ -15,9 +15,10 @@ export const dish: Department = {id: 'dish', label: 'Dish', glyph: '◎', pages:
     const c = app.summary()?.conditions;
     if (!c) return [];
     const set = (key: keyof typeof c) => (v: number) => app.send({type: 'conditions', conditions: {[key]: v}});
-    return [slider('Light', 0, 1.2, 0.05, c.light, set('light')), note('Feeds anything with a lumen. Strongest at the centre.'),
-      slider('Heat', 0, 1, 0.05, c.heat, set('heat')), note('Faster bodies, hungrier bodies.'),
+    return [slider('Light', 0, 1.2, 0.05, c.light, set('light')), note('Feeds anything with a lumen. Much stronger in the green-blue shallows.'),
+      slider('Heat', 0, 1, 0.05, c.heat, set('heat')), note('Base water temperature. Orange vents run hotter, blue patches colder. Creatures pay extra away from the heat they are built for.'),
       slider('Food rain', 0, 1, 0.05, c.food, set('food')),
+      note('Falls thickest in the yellow-green blooms, and swells and thins in seasons.'),
       slider('Mutation', 0, 4, 0.1, c.mutation, set('mutation')), el('p', {className: 'note'}, 'Turn it up to watch body plans change quickly.')];
   }},
 ]};

@@ -52,7 +52,7 @@ function draw(now: number) {
   if (frame) {
     const sel = frame.selected;
     ui.ring.hidden = !sel;
-    renderer.draw(frame.sprites, frame.count, now / 1000, summary?.conditions.light ?? 0.6, summary?.conditions.heat ?? 0.5);
+    renderer.draw(frame.sprites, frame.count, now / 1000, summary?.conditions.light ?? 0.6, summary?.conditions.heat ?? 0.5, summary?.regions);
     if (sel) {
       const p = renderer.toScreen(sel.x, sel.y), d = Math.max(18, sel.r * renderer.camera.zoom * 4.5);
       Object.assign(ui.ring.style, {left: p.x + 'px', top: p.y + 'px', width: d + 'px', height: d + 'px'});
