@@ -5,7 +5,7 @@ export const dish: Department = {id: 'dish', label: 'Dish', glyph: '◎', pages:
   {id: 'overview', label: 'Overview', live: true, render(app) {
     const s = app.summary();
     if (!s) return [];
-    return [stats([['Organisms', s.cells], ['Living species', s.species.length], ['Extinct species', s.extinct],
+    return [stats([['Organisms', s.cells], ['Living species', s.living], ['Extinct species', s.extinct],
       ['Births', s.births], ['Deaths', s.deaths], ['Motes', s.motes], ['Virions', s.virions]]),
       heading('Organisms'), chart(s.history.cells, '#7fe8d0'),
       heading('Food motes'), chart(s.history.motes, '#e8d77f'),

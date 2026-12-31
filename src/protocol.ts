@@ -25,7 +25,8 @@ export type ToSim =
 export interface Summary {
   tick: number; speed: number; cells: number; motes: number; virions: number; births: number; deaths: number;
   conditions: Conditions;
-  species: Species[];        // living first, largest first
+  species: Species[];        // the 40 largest living
+  living: number;
   extinct: number;
   strains: Strain[];
   history: WorldState['history'];
