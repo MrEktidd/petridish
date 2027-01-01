@@ -2,7 +2,7 @@ import type {Genome, Part} from './genome.ts';
 
 export const WIDTH = 4800, HEIGHT = 4800;
 export const RADIUS = 2360;           // the round dish
-export const MAX_CELLS = 12000, MAX_MOTES = 16000, MAX_VIRIONS = 6000, MAX_WALLS = 1500, MAX_CURRENTS = 200;
+export const MAX_CELLS = 10000, MAX_MOTES = 16000, MAX_VIRIONS = 6000, MAX_WALLS = 1500, MAX_CURRENTS = 200;
 
 export interface Cell {
   id: number; species: number;

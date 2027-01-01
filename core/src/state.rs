@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 pub const WIDTH: f32 = 4800.0;
 pub const HEIGHT: f32 = 4800.0;
 pub const RADIUS: f32 = 2360.0;
-pub const MAX_CELLS: usize = 12000;
+pub const MAX_CELLS: usize = 10000;
 pub const MAX_MOTES: usize = 16000;
 pub const MAX_VIRIONS: usize = 6000;
 pub const MAX_WALLS: usize = 1500;
