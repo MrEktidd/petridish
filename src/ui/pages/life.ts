@@ -1,6 +1,6 @@
 import type {Department} from '../context.ts';
-import {button, chart, dot, el, heading, hue, note, stacked, stats} from '../dom.ts';
-import type {Summary} from '../../protocol.ts';
+import {button, chart, dot, el, heading, hue, leanings, note, stacked, stats} from '../dom.ts';
+import {URGES, type Summary} from '../../protocol.ts';
 import {PARTS} from '../../sim/parts.ts';
 import type {Species} from '../../sim/state.ts';
 
@@ -49,6 +49,15 @@ export const life: Department = {id: 'life', label: 'Life', glyph: '❋', pages:
       note('The ten largest living species over the last few minutes. Grey is everyone else.'),
       heading('Family tree'), ...familyTree(s.tree),
       note('The largest living species and their ancestors. † has died out.')];
+  }},
+  {id: 'behaviour', label: 'Behaviour', live: true, render(app) {
+    const s = app.summary();
+    if (!s) return [];
+    return [heading('How the dish behaves'), leanings(URGES, s.temperament),
+      note('The average calm creature. Brains start almost blank, so movement here over many generations is behaviour that evolved.'),
+      button('Show scent trails', () => app.send({type: 'trails', on: true}), 'action'),
+      button('Hide scent trails', () => app.send({type: 'trails', on: false}), 'action'),
+      note('Green-blue trails are left by plant-eaters, red by hunters.')];
   }},
   {id: 'parts', label: 'Body parts', live: false, render() {
     return [note('Mutation adds, loses, moves and swaps these.'),

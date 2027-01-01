@@ -54,12 +54,14 @@ void main() {
     col = tint * (fill(d) * 0.85) + tint * glow(d, 4.0) * 0.18;
   } else if (shape < 10.5) {    // wall
     col = vec3(0.20, 0.27, 0.40) * fill(r - 1.0) + vec3(0.35, 0.55, 0.85) * exp(-abs(r - 1.0) * 9.0) * 0.25;
+  } else if (shape > 11.5) {    // scent trail: a faint haze
+    col = tint * exp(-r * r * 2.4) * 0.2;
   } else {                      // current arrow
     float x = fract(uv.x * 0.8 - time * 0.7);
     float chevron = abs(x - 0.5 + abs(uv.y) * 0.45) - 0.07;
     col = tint * fill(chevron) * 0.16 * smoothstep(1.0, 0.3, r);
   }
   col *= light * smoothstep(1.9 + step(7.5, shape) * 1.1, 1.3, r);
-  float cover = clamp((max(col.r, max(col.g, col.b)) - 0.08) * 0.9, 0.0, 0.85);
+  float cover = shape > 11.5 ? 0.0 : clamp((max(col.r, max(col.g, col.b)) - 0.08) * 0.9, 0.0, 0.85);
   colour = vec4(col, cover);
 }

@@ -57,3 +57,14 @@ export function stacked(bands: {values: number[]; colour: string}[], total: numb
   }
   return canvas;
 }
+
+/** Bars either side of zero: drawn to the right is "toward", to the left "away". */
+export function leanings(labels: string[], values: number[]) {
+  return el('div', {className: 'leanings'}, ...labels.flatMap((label, i) => {
+    const v = Math.max(-1.5, Math.min(1.5, values[i] ?? 0));
+    const bar = el('i');
+    Object.assign(bar.style, {left: 50 + Math.min(0, v) / 1.5 * 50 + '%', width: Math.abs(v) / 1.5 * 50 + '%',
+      background: v < 0 ? '#e88a7f' : '#7fe8d0'});
+    return [el('span', {}, label), el('div', {}, bar), el('output', {}, (values[i] ?? 0).toFixed(2))];
+  }));
+}

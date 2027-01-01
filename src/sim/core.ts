@@ -9,7 +9,7 @@ interface Exports {
   summary(): number; snapshot(): number; text_ptr(): number;
   selected(axis: number): number;
 }
-export type Command = Extract<ToSim, {type: 'new' | 'load' | 'conditions' | 'tool' | 'pick' | 'select' | 'release' | 'edit'}>;
+export type Command = Extract<ToSim, {type: 'new' | 'load' | 'conditions' | 'tool' | 'pick' | 'select' | 'release' | 'edit' | 'trails'}>;
 
 export async function loadCore(source: BufferSource) {
   const {instance} = await WebAssembly.instantiate(source);

@@ -1,9 +1,11 @@
 //! The petri dish simulation. JavaScript talks to it through the few exports
 //! below: JSON in for commands, JSON or a float buffer out.
+mod brain;
 mod genome;
 mod names;
 mod regions;
 mod rng;
+mod scent;
 mod spatial;
 mod state;
 mod step;
@@ -27,13 +29,14 @@ enum Command {
     Select { id: u32 },
     Release { genome: Genome, x: f32, y: f32, count: usize },
     Edit { id: u32, genome: Genome },
+    Trails { on: bool },
 }
 
-struct Core { world: world::World, selected: u32, input: Vec<u8>, text: Vec<u8>, sprites: Vec<f32> }
+struct Core { world: world::World, selected: u32, trails: bool, input: Vec<u8>, text: Vec<u8>, sprites: Vec<f32> }
 
 thread_local! {
     static CORE: RefCell<Core> = RefCell::new(Core {
-        world: world::create(1), selected: 0, input: Vec::new(), text: Vec::new(), sprites: Vec::new(),
+        world: world::create(1), selected: 0, trails: true, input: Vec::new(), text: Vec::new(), sprites: Vec::new(),
     });
 }
 fn with<T>(f: impl FnOnce(&mut Core) -> T) -> T { CORE.with(|c| f(&mut c.borrow_mut())) }
@@ -66,6 +69,7 @@ fn run(core: &mut Core, command: Command) -> bool {
         Command::Select { id } => core.selected = id,
         Command::Release { genome, x, y, count } => w.seed_colony(genome, x, y, count.min(100)),
         Command::Edit { id, genome } => tools::edit(w, id, genome),
+        Command::Trails { on } => core.trails = on,
     }
     core.world.state.rng = core.world.rng.0;
     true
@@ -85,7 +89,7 @@ pub extern "C" fn command() -> u32 {
 pub extern "C" fn step() { with(|c| step::step(&mut c.world)) }
 
 #[no_mangle]
-pub extern "C" fn frame() -> usize { with(|c| { view::frame(&c.world, &mut c.sprites); c.sprites.len() }) }
+pub extern "C" fn frame() -> usize { with(|c| { view::frame(&c.world, &mut c.sprites, c.trails); c.sprites.len() }) }
 #[no_mangle]
 pub extern "C" fn frame_ptr() -> *const f32 { with(|c| c.sprites.as_ptr()) }
 

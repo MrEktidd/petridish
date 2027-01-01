@@ -14,9 +14,10 @@ export interface Genome {
   immunity: number;     // 0..1 on a ring; viruses with a close key get in
   thermal: number;      // 0..1 temperature it is built for
   diet: number;         // 0 digests motes, 1 digests flesh
+  brain?: number[];     // neural net weights, in 32nds
 }
 
-export const cloneGenome = (g: Genome): Genome => ({...g, parts: g.parts.map(p => ({...p}))});
+export const cloneGenome = (g: Genome): Genome => ({...g, parts: g.parts.map(p => ({...p})), ...(g.brain && {brain: [...g.brain]})});
 
 /** Decodes a genome from a saved file or shared text, rejecting nonsense. */
 export function parseGenome(value: unknown): Genome | null {
@@ -29,5 +30,6 @@ export function parseGenome(value: unknown): Genome | null {
   // Creatures shared before these genes existed leave the sim to choose them (-1).
   const optional = (v: unknown) => v === undefined || num(v, -1, 1);
   if (!optional(g.thermal) || !optional(g.diet)) return null;
+  if (g.brain !== undefined && !(Array.isArray(g.brain) && g.brain.length <= 200 && g.brain.every(w => Number.isInteger(w) && num(w, -128, 127)))) return null;
   return cloneGenome({...g, thermal: g.thermal ?? -1, diet: g.diet ?? -1});
 }

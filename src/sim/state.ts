@@ -9,6 +9,7 @@ export interface Cell {
   x: number; y: number; vx: number; vy: number; heading: number; spin: number;
   energy: number; health: number; age: number; children: number; generation: number;
   genome: Genome;
+  effort: number;
   infection: {strain: number; clock: number} | null;
 }
 export interface Mote { x: number; y: number; vx: number; vy: number; energy: number; age: number }
@@ -32,4 +33,5 @@ export interface WorldState {
   births: number; deaths: number;
   history: {cells: number[]; motes: number[]; virions: number[]};
   regions: Region[];
+  scent: number[];
 }
