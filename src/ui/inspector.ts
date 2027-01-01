@@ -38,6 +38,9 @@ export function inspector(panel: HTMLElement, app: App) {
         ['Age', Math.round(c.age / 60) + 's'], ['Generation', c.generation], ['Children', c.children],
         ['Infected', c.infection ? 'yes' : 'no'], ['Water here', warmth(c.temperature)],
         ['Comfort', Math.abs(c.temperature - g.thermal) <= 0.09 ? 'at home' : c.temperature > g.thermal ? 'too hot' : 'too cold']]),
+        button(app.following() ? 'Stop following' : 'Follow', () => {
+          app.follow(!app.following()); paint(app.summary());
+        }, 'action'),
         button('Save specimen', () => saveSpecimens([{id: crypto.randomUUID(), name: c.speciesName, genome: g}, ...specimens()]), 'action'),
         note('Choose the Grab tool to drag this creature around.'));
     } else if (tab === 'mind') {

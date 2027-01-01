@@ -9,6 +9,8 @@ export interface App {
   newDish(): void;
   saveNow(): Promise<void>;
   refresh(): void;
+  follow(on: boolean): void;
+  following(): boolean;
 }
 export interface Page { id: string; label: string; live: boolean; render(app: App): Node[] }
 export interface Department { id: string; label: string; glyph: string; pages: Page[] }
