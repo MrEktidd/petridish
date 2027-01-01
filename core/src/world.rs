@@ -1,4 +1,5 @@
 use crate::regions;
+use crate::scent;
 use crate::genome::{body_cost, complete, founder, max_health, traits, Genome, Kind};
 use crate::names;
 use crate::rng::Rng;
@@ -26,6 +27,7 @@ impl World {
     pub fn new(mut state: State) -> World {
         for c in &mut state.cells { complete(&mut c.genome); c.traits = traits(&c.genome); }
         for s in &mut state.species { complete(&mut s.founder); }
+        if state.scent.len() != scent::empty().len() { state.scent = scent::empty(); }
         if state.regions.is_empty() { state.regions = regions::scatter(state.rng); }
         let mut w = World {
             rng: Rng(state.rng), state,
@@ -56,7 +58,7 @@ impl World {
         let id = self.id();
         let cell = Cell { id, species, x, y, vx: 0.0, vy: 0.0, heading: self.rng.signed() * PI, spin: 0.0,
             energy: energy.unwrap_or_else(|| body_cost(&genome) * 1.1), health: max_health(&genome, &t),
-            age: 0.0, children: 0, generation, genome, infection: None, traits: t };
+            age: 0.0, children: 0, generation, genome, effort: 1.0, infection: None, traits: t };
         self.state.cells.push(cell);
         let s = &mut self.state.species[self.species_at[&species]];
         s.count += 1; s.total += 1; s.died = None; s.peak = s.peak.max(s.count);
@@ -91,7 +93,7 @@ pub fn create(seed: u32) -> World {
         tick: 0, rng: seed, next_id: 1,
         conditions: Conditions { light: 0.6, heat: 0.5, food: 0.5, mutation: 1.0 },
         cells: vec![], motes: vec![], virions: vec![], walls: vec![], currents: vec![], species: vec![], strains: vec![],
-        births: 0, deaths: 0, history: History::default(), regions: vec![],
+        births: 0, deaths: 0, history: History::default(), regions: vec![], scent: vec![],
     });
     let starters: [(&[Kind], f32); 6] = [
         (&[Lumen, Lumen], 0.33),

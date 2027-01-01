@@ -59,8 +59,9 @@ test('bad shared genomes are rejected', () => {
 test('old saves and creatures gain the new genes', async () => {
   const a = await dish(2), old = a.snapshot() as any;
   delete old.regions;
-  for (const c of old.cells) { delete c.genome.thermal; delete c.genome.diet; }
-  for (const s of old.species) { delete s.founder.thermal; delete s.founder.diet; }
+  delete old.scent;
+  for (const c of old.cells) { delete c.genome.thermal; delete c.genome.diet; delete c.genome.brain; delete c.effort; }
+  for (const s of old.species) { delete s.founder.thermal; delete s.founder.diet; delete s.founder.brain; }
   const b = await dish(3);
   assert.ok(b.command({type: 'load', state: old}));
   run(b, 100);
@@ -69,4 +70,14 @@ test('old saves and creatures gain the new genes', async () => {
   assert.ok(s.cells.every(c => c.genome.thermal >= 0 && c.genome.diet >= 0));
   const {thermal, diet, ...shared} = s.cells[0]!.genome;
   assert.ok(parseGenome(shared));
+});
+
+test('brains mutate and scent is laid down', async () => {
+  const core = await dish(4);
+  run(core, 2000);
+  const s = core.snapshot();
+  assert.ok(s.scent.some(v => v > 0));
+  assert.ok(s.cells.every(c => c.genome.brain!.length === s.cells[0]!.genome.brain!.length));
+  assert.ok(new Set(s.cells.map(c => c.genome.brain!.join())).size > 6);
+  assert.equal(core.summary(1).temperament.length, 7);
 });

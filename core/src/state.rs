@@ -13,6 +13,8 @@ pub const MAX_CURRENTS: usize = 200;
 #[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Infection { pub strain: u32, pub clock: f32 }
 
+fn full_effort() -> f32 { 1.0 }
+
 /// Field names match `src/sim/state.ts`; that file describes the save format.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Cell {
@@ -20,6 +22,8 @@ pub struct Cell {
     pub x: f32, pub y: f32, pub vx: f32, pub vy: f32, pub heading: f32, pub spin: f32,
     pub energy: f32, pub health: f32, pub age: f32, pub children: u32, pub generation: u32,
     pub genome: Genome,
+    #[serde(default = "full_effort")]
+    pub effort: f32,
     pub infection: Option<Infection>,
     #[serde(skip)]
     pub traits: Traits,
@@ -55,4 +59,6 @@ pub struct State {
     pub history: History,
     #[serde(default)]
     pub regions: Vec<crate::regions::Region>,
+    #[serde(default)]
+    pub scent: Vec<u8>,
 }

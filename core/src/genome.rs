@@ -1,3 +1,4 @@
+use crate::brain;
 use crate::rng::Rng;
 use serde::{Deserialize, Serialize};
 use std::f32::consts::PI;
@@ -41,12 +42,15 @@ pub struct Genome {
     /// 0 digests motes, 1 digests flesh.
     #[serde(default = "unset")]
     pub diet: f32,
+    #[serde(default)]
+    pub brain: Vec<i8>,
 }
 
 fn unset() -> f32 { -1.0 }
 
 /// Fill in genes that older saves and shared creatures do not carry.
 pub fn complete(g: &mut Genome) {
+    if g.brain.len() != brain::WEIGHTS { g.brain = vec![0; brain::WEIGHTS]; }
     if g.thermal < 0.0 { g.thermal = 0.5; }
     if g.diet < 0.0 {
         let has = |k| g.parts.iter().any(|p| p.kind == k);
@@ -75,6 +79,7 @@ pub fn founder(rng: &mut Rng, kinds: &[Kind], hue: f32) -> Genome {
         seek_food: rng.range(0.3, 1.0), seek_prey: rng.range(-0.2, 0.6), flee: rng.range(0.0, 0.8),
         wander: rng.range(0.2, 0.8), split_at: rng.range(1.6, 2.4), immunity: rng.next(),
         thermal: 0.5, diet: if kinds.contains(&Kind::Spike) { 0.85 } else { rng.range(0.05, 0.35) },
+        brain: brain::random(rng),
     }
 }
 
@@ -91,6 +96,7 @@ pub fn mutate(parent: &Genome, rng: &mut Rng, k: f32) -> Genome {
     g.immunity = wrap01(g.immunity + rng.signed() * 0.03 * k);
     g.thermal = nudge(rng, g.thermal, 0.04, 0.0, 1.0);
     g.diet = nudge(rng, g.diet, 0.05, 0.0, 1.0);
+    brain::mutate(&mut g.brain, rng, k);
     for p in &mut g.parts {
         p.angle += rng.signed() * 0.12 * k;
         p.size = nudge(rng, p.size, 0.06, 0.5, 1.8);
