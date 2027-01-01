@@ -9,6 +9,7 @@ import {shell} from './ui/shell.ts';
 const worker = new Worker(new URL('./sim/sim.worker.ts', import.meta.url), {type: 'module'});
 const send = (m: ToSim) => worker.postMessage(m);
 let summary: Summary | null = null, ready = false, pendingSave: (() => void)[] = [];
+let following = false;
 let frame: Extract<FromSim, {type: 'frame'}> | null = null;
 
 const app: App = {
@@ -18,6 +19,8 @@ const app: App = {
   newDish() { send({type: 'new', seed: crypto.getRandomValues(new Uint32Array(1))[0]!}); renderer.fit(ui.openArea()); },
   saveNow: () => new Promise<void>(resolve => { pendingSave.push(resolve); send({type: 'snapshot'}); }),
   refresh: () => ui.refresh(),
+  follow(on) { following = on; },
+  following: () => following,
 };
 const root = document.getElementById('app')!;
 const ui = shell(root, app);
@@ -30,6 +33,8 @@ try {
 }
 renderer.fit(ui.openArea());
 bindInput(ui, renderer, send);
+// Taking hold of the dish lets go of whoever was being followed.
+ui.canvas.addEventListener('pointerdown', () => { following = false; });
 
 worker.onmessage = async ({data}: MessageEvent<FromSim>) => {
   if (data.type === 'frame') {
@@ -52,6 +57,14 @@ function draw(now: number) {
   if (frame) {
     const sel = frame.selected;
     ui.ring.hidden = !sel;
+    if (following && !sel) following = false;
+    if (following && sel) {
+      // Ease toward it, centred in the part of the screen no panel covers.
+      const r = ui.canvas.getBoundingClientRect(), a = ui.openArea();
+      const shift = a.left + a.width / 2 - (r.left + r.width / 2);
+      renderer.camera.x += (sel.x - shift / renderer.camera.zoom - renderer.camera.x) * 0.15;
+      renderer.camera.y += (sel.y - renderer.camera.y) * 0.15;
+    }
     renderer.draw(frame.sprites, frame.count, now / 1000, summary?.conditions.light ?? 0.6, summary?.conditions.heat ?? 0.5, summary?.regions);
     if (sel) {
       const p = renderer.toScreen(sel.x, sel.y), d = Math.max(18, sel.r * renderer.camera.zoom * 4.5);
